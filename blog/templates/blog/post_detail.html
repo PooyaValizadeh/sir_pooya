@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ post.excerpt|default:post.content|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<article class="post">
+  <header class="entry-header">
+    <h1 class="entry-title">{{ post.title }}</h1>
+    <div class="entry-meta">
+      {% if post.published_at %}
+        <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>
+      {% else %}
+        <time>{{ post.created_at|date:"j F Y" }}</time>
+      {% endif %}
+      {% if post.category %} · <a href="{% url 'blog:category' post.category.slug %}">{{ post.category.name }}</a>{% endif %}
+      · {{ post.views }} بازدید
+    </div>
+  </header>
+  <div class="entry-content">
+    {% if post.is_podcast and post.audio_duration %}
+    <div class="audio-player">
+      <button class="play-btn" type="button" aria-label="پخش">▶</button>
+      <span class="time">0:00 / {{ post.audio_duration }}</span>
+      <div class="progress"><div class="progress-bar"></div></div>
+    </div>
+    {% endif %}
+
+    {% if post.audio_url %}
+      <p><a href="{{ post.audio_url }}">دانلود نسخه ام پی تری</a></p>
+    {% endif %}
+
+    {{ post.content|linebreaks }}
+
+    {% if post.tags.exists %}
+    <div class="tags">
+      برچسب‌ها:
+      {% for tag in post.tags.all %}
+        <a href="{% url 'blog:tag' tag.slug %}">{{ tag.name }}</a>{% if not forloop.last %}،{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</article>
+
+<section class="comments-section">
+  <h3>نظرات ({{ comments|length }})</h3>
+  {% for comment in comments %}
+  <div class="comment">
+    <div class="comment-author">{{ comment.name }}</div>
+    <div class="comment-date">{{ comment.created_at|date:"j F Y - H:i" }}</div>
+    <p>{{ comment.body|linebreaksbr }}</p>
+  </div>
+  {% empty %}
+  <p>هنوز نظری ثبت نشده است.</p>
+  {% endfor %}
+</section>
+{% endblock %}

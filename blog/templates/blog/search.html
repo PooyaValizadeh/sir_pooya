@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}جستجو{% if query %}: {{ query }}{% endif %} - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>نتایج جستجو{% if query %} برای «{{ query }}»{% endif %}</h1>
+</div>
+
+{% for post in posts %}
+<article class="post">
+  <header class="entry-header">
+    <h2 class="entry-title">
+      <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+    </h2>
+    <div class="entry-meta">
+      {% if post.published_at %}
+        <time>{{ post.published_at|date:"j F Y" }}</time>
+      {% endif %}
+    </div>
+  </header>
+  <div class="entry-content">
+    <p>{{ post.excerpt|default:post.content|truncatewords:40 }}</p>
+  </div>
+</article>
+{% empty %}
+<p>{% if query %}نتیجه‌ای برای «{{ query }}» پیدا نشد.{% else %}عبارتی برای جستجو وارد کنید.{% endif %}</p>
+{% endfor %}
+
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?s={{ query }}&page={{ page_obj.previous_page_number }}">« قبلی</a>
+  {% endif %}
+  <span class="current">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?s={{ query }}&page={{ page_obj.next_page_number }}">بعدی »</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

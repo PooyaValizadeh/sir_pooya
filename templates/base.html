@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ SITE_NAME }} - {{ SITE_TAGLINE }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ SITE_DESCRIPTION }}{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="site">
+    <header class="site-header">
+      <nav class="main-navigation">
+        <ul>
+          <li><a href="{% url 'blog:home' %}">صفحه اول</a></li>
+          <li><a href="{% url 'blog:about' %}">تماس و درباره پویا</a></li>
+          <li><a href="#">پروژه‌هایی برای تفریح</a></li>
+        </ul>
+      </nav>
+      <div class="site-branding">
+        <h1 class="site-title"><a href="{% url 'blog:home' %}">{{ SITE_NAME }}</a></h1>
+        <p class="site-description">{{ SITE_TAGLINE }}</p>
+      </div>
+    </header>
+
+    <div class="site-content">
+      <aside class="sidebar">
+        <div class="widget">
+          <form class="search-form" action="{% url 'blog:search' %}" method="get" role="search">
+            <button type="submit" class="search-submit">Search</button>
+            <input type="search" name="s" class="search-field" value="{{ request.GET.s|default:'' }}" placeholder="" aria-label="جستجو">
+          </form>
+        </div>
+
+        <div class="widget">
+          <h2 class="widget-title">BLOGROLL</h2>
+          <ul>
+            {% for link in blogroll %}
+              <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a></li>
+            {% empty %}
+              <li><a href="#">راهنماهای شروع</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        {% if years_ago_posts %}
+        <div class="widget">
+          <h2 class="widget-title">سال‌ها پیش در چنین روزی</h2>
+          <ul>
+            {% for p in years_ago_posts %}
+              <li>
+                <a href="{{ p.get_absolute_url }}">{{ p.title|truncatechars:40 }}</a>
+                <span class="meta-date">({{ p.published_at|date:"Y" }})</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% block sidebar_extra %}{% endblock %}
+      </aside>
+
+      <main class="content-area">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <p>
+        ولی زاده
+        {% now "Y" %}
+      </p>
+    </footer>
+  </div>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

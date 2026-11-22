@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{% if page %}{{ page.title }}{% else %}{{ fallback_title }}{% endif %} - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<article class="post">
+  <header class="entry-header">
+    <h1 class="entry-title">{% if page %}{{ page.title }}{% else %}{{ fallback_title }}{% endif %}</h1>
+  </header>
+  <div class="entry-content">
+    {% if page %}
+      {{ page.content|linebreaks }}
+    {% else %}
+      {{ fallback_content|safe }}
+    {% endif %}
+  </div>
+</article>
+{% endblock %}
